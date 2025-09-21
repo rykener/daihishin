@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Word Order Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- React 18 CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; margin: 24px; }
+    .wrap { max-width: 600px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .prev10 { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; }
+    .chip {
+      padding: 6px 10px; border-radius: 999px; border: 1px solid #8883;
+      background: #eee; color: #111; font-size: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .chip { background: #222; color: #eee; border-color: #fff2; }
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 10px; }
+    button.opt {
+      padding: 14px 12px; font-size: 16px; border-radius: 10px; border: 1px solid #8884;
+      background: #f7f7f9; cursor: pointer; text-align: center; line-height: 1.3;
+      color: #000 !important;  /* button text black */
+    }
+    button.opt:hover { filter: brightness(0.98); }
+    button.opt:active { transform: scale(0.99); }
+    .ok { outline: 2px solid #22c55e; }
+    .bad { outline: 2px solid #ef4444; }
+    .bar { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0 16px; }
+    .bar>span { display: block; height: 100%; background: #60a5fa; width: 0%; }
+    .muted { color: #666; font-size: 13px; }
+    .controls { display:flex; gap:8px; margin: 10px 0 4px; flex-wrap: wrap; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .reveal {
+      margin-top: 8px; padding: 8px 10px; border: 1px solid #ef444466; border-radius: 8px;
+      background: #fee2e2; color: #7f1d1d; font-weight: 600;
+    }
+    @media (prefers-color-scheme: dark) {
+      .reveal { background: #2a1414; color: #fca5a5; border-color: #7f1d1d88; }
+    }
+    .seq { line-height: 1.9; }
+    .seq .w { padding: 2px 4px; border-radius: 4px; }
+    .seq .cur { background: #fef08a; color: #111; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      .seq .cur { background: #a16207; color: #fff; }
+    }
+    .field { display:flex; gap:6px; align-items:center; }
+    .field input[type="number"]{ width: 92px; padding: 6px 8px; border-radius: 8px; border:1px solid #8884; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const { useEffect, useMemo, useState } = React;
+
+    const RAW = `namu kara tan no tora ya ya namu ori ya boryo ki chi shifu ra ya fuji sato bo ya moko sato bo ya mo ko kya runi kya ya en sa hara ha ei shu tan no ton sha namu shiki ri toi mo ori ya boryo ki chi shifu ra rin to bo na mu no ra kin ji ki ri mo ko ho do sha mi sa bo o to jo shu ben o shu in sa bo sa to no mo bo gya mo ha te cho to ji to en o bo ryo ki ru gya chi kya rya chi i kiri mo ko fuji sa to sa bo sa bo mo ra mo ra mo ki mo ki ri to in ku ryo ku ryo ke mo to ryo to ryo ho ja ya chi mo ko ho ja ya chi to ra to ra chiri ni shifu ra ya sha ro sha ro mo mo ha mo ra ho chi ri yuki yuki shi no shi no ora san fura sha ri ha za ha za fura sha ya ku ryo ku ryo mo ra ku ryo ku ryo ki ri sha ro sha ro shi ri shi ri su ryo su ryo fuji ya fuji ya fudo ya fudo ya mi chiri ya nora kin ji chiri shuni no hoya mono somo ko shido ya somo ko moko shido ya somo ko shido yu ki shifu ra ya somo ko nora kin ji somo ko mo ra no ra somo ko shira su omo gya ya somo ko sobo moko shido ya somo ko shaki ra oshi do ya somo ko hodo mogya shido ya somo ko nora kin ji ha gyara ya somo ko mo hori shin gyara ya somo ko namu kara tan no tora ya ya namu ori ya boryo ki chi shifu ra ya somo ko shite do modo ra hodo ya so mo ko`;
+
+    const WORDS = RAW.trim().split(/\s+/);
+
+    const randInt = (n) => Math.floor(Math.random() * n);
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function pickDistractors(all, correct, n=3, excludeIdx=null) {
+      const pool = [];
+      for (let i = 0; i < all.length; i++) {
+        const w = all[i];
+        if (w !== correct && (excludeIdx == null || i >= excludeIdx)) pool.push(w);
+      }
+      const res = new Set();
+      while (res.size < Math.min(n, pool.length)) {
+        res.add(pool[randInt(pool.length)]);
+      }
+      return Array.from(res);
+    }
+
+    function App() {
+      const [idx, setIdx] = useState(() => Number(localStorage.getItem("wo_idx")) || 0);
+      const [options, setOptions] = useState([]);
+      const [flash, setFlash] = useState("");
+      const [reveal, setReveal] = useState("");
+      const [jumpVal, setJumpVal] = useState(idx + 1); // 1-based
+
+      const total = WORDS.length;
+      const done = idx >= total;
+      const target = done ? null : WORDS[idx];
+
+      const buildOptions = () => {
+        if (done) { setOptions([]); return; }
+        const distractors = pickDistractors(WORDS, target, 3, idx);
+        setOptions(shuffle([target, ...distractors]));
+      };
+      useEffect(buildOptions, [idx, done, target]);
+
+      useEffect(() => {
+        localStorage.setItem("wo_idx", String(idx));
+      }, [idx]);
+
+      const onPick = (w) => {
+        if (done) return;
+        if (w === target) {
+          setFlash("ok");
+          setIdx((i) => i + 1);
+          setReveal("");
+          setTimeout(() => setFlash(""), 120);
+        } else {
+          setFlash("bad");
+          const correct = target;
+          setReveal(`Correct: ${correct}`);
+          setIdx((i) => Math.max(0, i - 3));     // back up 3
+          setOptions((opts) => shuffle(opts));
+          setTimeout(() => setFlash(""), 180);
+          setTimeout(() => setReveal(""), 2500);
+        }
+      };
+
+      const reset = () => {
+        setIdx(0);
+        setOptions([]);
+        setFlash("");
+        setReveal("");
+        setJumpVal(1);
+        setTimeout(buildOptions, 0);
+      };
+
+      // keyboard 1..4
+      useEffect(() => {
+        const handler = (e) => {
+          if (done) return;
+          const k = e.key;
+          if (/^[1-4]$/.test(k)) {
+            const i = Number(k) - 1;
+            if (options[i]) onPick(options[i]);
+          }
+        };
+        window.addEventListener("keydown", handler);
+        return () => window.removeEventListener("keydown", handler);
+      }, [options, done]);
+
+      const pct = Math.min(100, Math.round((idx / total) * 100));
+
+      // Previous 10 words (unique per position; no repeat history)
+      const prev10 = WORDS.slice(Math.max(0, idx - 10), idx);
+
+      // Full sequence: highlight last five BEFORE current (idx-5..idx-1)
+      const fullSeq = useMemo(() => {
+        const start = Math.max(0, idx - 5), end = idx; // [start, end)
+        return WORDS.map((w, i) => {
+          const mark = (i >= start && i < end) ? 'cur' : '';
+          return `<span class="w ${mark}" title="#${i+1}">${w}</span>`;
+        }).join(' ');
+      }, [idx]);
+
+      const doJump = () => {
+        let n = parseInt(jumpVal, 10);
+        if (Number.isNaN(n)) return;
+        n = Math.max(1, Math.min(total, n));
+        setIdx(n - 1);
+        setReveal("");
+      };
+
+      return React.createElement("div", { className: "wrap" },
+        React.createElement("h1", null, "Word Order Trainer"),
+        React.createElement("div", { className: "row muted" },
+          React.createElement("div", null, `Progress: ${idx} / ${total} (${pct}%)`),
+          React.createElement("div", { style: {marginLeft: 'auto'} }, "Keys: 1–4")
+        ),
+        React.createElement("div", { className: "bar" },
+          React.createElement("span", { style: { width: pct + "%" } })
+        ),
+
+        React.createElement("div", { className: "controls" },
+          React.createElement("label", { className: "field" },
+            React.createElement("span", { className: "muted" }, "Start at #"),
+            React.createElement("input", {
+              type: "number", min: 1, max: total, value: jumpVal,
+              onChange: (e) => setJumpVal(e.target.value)
+            }),
+            React.createElement("button", { onClick: doJump }, "Go")
+          ),
+          React.createElement("button", { onClick: reset, title: "Clear progress" }, "Reset")
+        ),
+
+        React.createElement("div", { className: "muted" }, "Previous 10 words (oldest →)"),
+        React.createElement("div", { className: "prev10" },
+          prev10.length === 0
+            ? React.createElement("span", { className: "muted" }, "—")
+            : prev10.map((w, i) =>
+                React.createElement("span", { key: i, className: "chip mono" }, w)
+              )
+        ),
+
+        done
+          ? React.createElement("div", null,
+              React.createElement("p", null, "All words completed. 🎉")
+            )
+          : React.createElement(React.Fragment, null,
+              React.createElement("div", { className: "muted" }, `Pick the next word (position #${idx+1})`),
+              React.createElement("div", { className: "grid" },
+                options.map((w, i) =>
+                  React.createElement("button", {
+                    key: w + i,
+                    className: `opt mono ${flash}`,
+                    onClick: () => onPick(w)
+                  }, w)
+                )
+              ),
+              reveal ? React.createElement("div", { className: "reveal mono" }, reveal) : null
+            )
+        ,
+
+        React.createElement("details", { style: {marginTop: '8px'} },
+          React.createElement("summary", { className: "muted" }, "Show full sequence"),
+          React.createElement("p", { className: "mono seq", dangerouslySetInnerHTML: { __html: fullSeq } })
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("app")).render(React.createElement(App));
+  </script>
+</body>
+</html>

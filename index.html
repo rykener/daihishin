@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Word Order Trainer</title>
+  <title>Word Order Trainer — Sets</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- React 18 CDN -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
@@ -14,18 +14,12 @@
     h1 { font-size: 20px; margin: 0 0 16px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .prev10 { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 16px; }
-    .chip {
-      padding: 6px 10px; border-radius: 999px; border: 1px solid #8883;
-      background: #eee; color: #111; font-size: 14px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .chip { background: #222; color: #eee; border-color: #fff2; }
-    }
+    .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid #8883; background: #eee; color: #111; font-size: 14px; }
+    @media (prefers-color-scheme: dark){ .chip { background:#222; color:#eee; border-color:#fff2; } }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 10px; }
     button.opt {
       padding: 14px 12px; font-size: 16px; border-radius: 10px; border: 1px solid #8884;
-      background: #f7f7f9; cursor: pointer; text-align: center; line-height: 1.3;
-      color: #000 !important;  /* button text black */
+      background: #f7f7f9; cursor: pointer; text-align: center; line-height: 1.3; color: #000 !important;
     }
     button.opt:hover { filter: brightness(0.98); }
     button.opt:active { transform: scale(0.99); }
@@ -40,17 +34,15 @@
       margin-top: 8px; padding: 8px 10px; border: 1px solid #ef444466; border-radius: 8px;
       background: #fee2e2; color: #7f1d1d; font-weight: 600;
     }
-    @media (prefers-color-scheme: dark) {
-      .reveal { background: #2a1414; color: #fca5a5; border-color: #7f1d1d88; }
-    }
+    @media (prefers-color-scheme: dark) { .reveal { background:#2a1414; color:#fca5a5; border-color:#7f1d1d88; } }
     .seq { line-height: 1.9; }
     .seq .w { padding: 2px 4px; border-radius: 4px; }
     .seq .cur { background: #fef08a; color: #111; font-weight: 700; }
-    @media (prefers-color-scheme: dark) {
-      .seq .cur { background: #a16207; color: #fff; }
-    }
+    @media (prefers-color-scheme: dark) { .seq .cur { background:#a16207; color:#fff; } }
     .field { display:flex; gap:6px; align-items:center; }
     .field input[type="number"]{ width: 92px; padding: 6px 8px; border-radius: 8px; border:1px solid #8884; }
+    .warn { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background:#fff7ed; border:1px solid #f59e0b66; color:#92400e; }
+    @media (prefers-color-scheme: dark){ .warn { background:#2a1e0f; border-color:#f59e0b66; color:#fbbf24; } }
   </style>
 </head>
 <body>
@@ -59,10 +51,80 @@
   <script>
     const { useEffect, useMemo, useState } = React;
 
+    // Master sequence (unchanged)
     const RAW = `namu kara tan no tora ya ya namu ori ya boryo ki chi shifu ra ya fuji sato bo ya moko sato bo ya mo ko kya runi kya ya en sa hara ha ei shu tan no ton sha namu shiki ri toi mo ori ya boryo ki chi shifu ra rin to bo na mu no ra kin ji ki ri mo ko ho do sha mi sa bo o to jo shu ben o shu in sa bo sa to no mo bo gya mo ha te cho to ji to en o bo ryo ki ru gya chi kya rya chi i kiri mo ko fuji sa to sa bo sa bo mo ra mo ra mo ki mo ki ri to in ku ryo ku ryo ke mo to ryo to ryo ho ja ya chi mo ko ho ja ya chi to ra to ra chiri ni shifu ra ya sha ro sha ro mo mo ha mo ra ho chi ri yuki yuki shi no shi no ora san fura sha ri ha za ha za fura sha ya ku ryo ku ryo mo ra ku ryo ku ryo ki ri sha ro sha ro shi ri shi ri su ryo su ryo fuji ya fuji ya fudo ya fudo ya mi chiri ya nora kin ji chiri shuni no hoya mono somo ko shido ya somo ko moko shido ya somo ko shido yu ki shifu ra ya somo ko nora kin ji somo ko mo ra no ra somo ko shira su omo gya ya somo ko sobo moko shido ya somo ko shaki ra oshi do ya somo ko hodo mogya shido ya somo ko nora kin ji ha gyara ya somo ko mo hori shin gyara ya somo ko namu kara tan no tora ya ya namu ori ya boryo ki chi shifu ra ya somo ko shite do modo ra hodo ya so mo ko`;
 
-    const WORDS = RAW.trim().split(/\s+/);
+    // 1) Define the sets IN CODE here: each item is a contiguous slice of RAW.
+    // Replace the example with your real sets.
+    // Tip: shorter lines are easier to scan; keep exact spacing between words.
+    const SETS = [
+      'namu kara tan no tora ya ya',
+      'namu ori ya boryo ki chi shifu ra ya',
+      'fuji sato bo ya moko sato bo ya',
+      'mo ko kya runi kya ya en sa hara ha ei shu',
+      'tan no ton sha',
+      'namu shiki ri toi mo', 
+      'ori ya boryo ki chi shifu ra',
+      'rin to bo', 
+      'na mu no ra', 
+      'kin ji ki ri', 
+      'mo ko ho do',
+      'sha mi sa bo',
+      'o to jo shu ben o shu', 
+      'in sa bo sa',
+      'to no mo bo gya', 
+      'mo ha te cho', 
+      'to ji to en o bo ryo',
+      'ki ru gya chi kya rya', 
+      'chi i kiri mo ko', 
+      'fuji sa to sa bo sa bo',
+      'mo ra mo ra mo ki mo ki',
+      'ri to in ku ryo ku ryo',
+      'ke mo to ryo to ryo',
+      'ho ja ya chi',
+      'mo ko ho ja ya chi',
+      'to ra to ra',
+      'chiri ni shifu ra ya',
+      'sha ro sha ro mo mo ha mo',
+      'ra ho chi ri', 
+      'yuki yuki shi no shi no',
+      'ora san fura sha ri ha za ha za', 
+      'fura sha ya',
+      'ku ryo ku ryo mo ra ku ryo ku ryo',
+      'ki ri sha ro sha ro',
+      'shi ri shi ri',
+      'su ryo su ryo fuji ya fuji ya',
+      'fudo ya fudo ya', 
+      'mi chiri ya nora kin ji',
+      'chiri shuni no hoya mono somo ko',
+      'shido ya somo ko', 
+      'moko shido ya somo ko',
+      'shido yu ki shifu ra ya somo ko',
+      'nora kin ji somo ko', 
+      'mo ra no ra somo ko',
+      'shira su omo gya ya somo ko', 
+      'sobo moko shido ya somo ko', 
+      'shaki ra oshi do ya somo ko',
+      'hodo mogya shido ya somo ko',
+      'nora kin ji ha gyara ya somo ko',
+      'mo hori shin gyara ya somo ko',
+      'namu kara tan no tora ya ya',
+      'namu ori ya boryo ki chi shifu ra ya somo ko',
+      'shite do modo ra',
+      'hodo ya so mo ko'
+    ];
 
+    // If you haven't filled SETS yet, we auto-chunk (fallback) so the app still runs.
+    function autoChunk(WORDS, size = 4) {
+      const out = [];
+      for (let i = 0; i < WORDS.length; i += size) {
+        out.push(WORDS.slice(i, i + size).join(' '));
+      }
+      return out;
+    }
+
+    // Utilities
+    const norm = (s) => s.trim().replace(/\s+/g, ' ');
     const randInt = (n) => Math.floor(Math.random() * n);
     const shuffle = (arr) => {
       const a = arr.slice();
@@ -73,44 +135,41 @@
       return a;
     };
 
-    function pickDistractors(all, correct, n=3, excludeIdx=null) {
-      const pool = [];
-      for (let i = 0; i < all.length; i++) {
-        const w = all[i];
-        if (w !== correct && (excludeIdx == null || i >= excludeIdx)) pool.push(w);
-      }
-      const res = new Set();
-      while (res.size < Math.min(n, pool.length)) {
-        res.add(pool[randInt(pool.length)]);
-      }
-      return Array.from(res);
-    }
-
     function App() {
-      const [idx, setIdx] = useState(() => Number(localStorage.getItem("wo_idx")) || 0);
+      const WORDS = useMemo(() => norm(RAW).split(' '), []);
+      const setsDefined = SETS.length > 0 ? SETS.map(norm) : autoChunk(WORDS, 4);
+      const [idx, setIdx] = useState(() => Number(localStorage.getItem("set_idx")) || 0);
       const [options, setOptions] = useState([]);
       const [flash, setFlash] = useState("");
       const [reveal, setReveal] = useState("");
-      const [jumpVal, setJumpVal] = useState(idx + 1); // 1-based
+      const [jumpVal, setJumpVal] = useState(idx + 1); // 1-based set index
 
-      const total = WORDS.length;
+      // Validate sets cover RAW exactly (contiguous, full coverage)
+      const setsJoin = norm(setsDefined.join(' '));
+      const rawNorm = norm(RAW);
+      const setsValid = setsJoin === rawNorm;
+
+      const total = setsDefined.length;
       const done = idx >= total;
-      const target = done ? null : WORDS[idx];
+      const target = done ? null : setsDefined[idx];
 
+      // Build 4 options: 1 correct + 3 distractors from remaining sets (>= idx)
       const buildOptions = () => {
         if (done) { setOptions([]); return; }
-        const distractors = pickDistractors(WORDS, target, 3, idx);
-        setOptions(shuffle([target, ...distractors]));
+        const pool = setsDefined.map((s, i) => [s, i]).filter(([s, i]) => i >= idx && s !== target);
+        const picks = new Set();
+        while (picks.size < Math.min(3, pool.length)) {
+          picks.add(pool[randInt(pool.length)][0]);
+        }
+        setOptions(shuffle([target, ...Array.from(picks)]));
       };
       useEffect(buildOptions, [idx, done, target]);
 
-      useEffect(() => {
-        localStorage.setItem("wo_idx", String(idx));
-      }, [idx]);
+      useEffect(() => { localStorage.setItem("set_idx", String(idx)); }, [idx]);
 
-      const onPick = (w) => {
-        if (done) return;
-        if (w === target) {
+      const onPick = (s) => {
+        if (done || !setsValid) return;
+        if (s === target) {
           setFlash("ok");
           setIdx((i) => i + 1);
           setReveal("");
@@ -118,8 +177,8 @@
         } else {
           setFlash("bad");
           const correct = target;
-          setReveal(`Correct: ${correct}`);
-          setIdx((i) => Math.max(0, i - 3));     // back up 3
+          setReveal(`Correct set: ${correct}`);
+          setIdx((i) => Math.max(0, i - 3));   // back up 3 sets
           setOptions((opts) => shuffle(opts));
           setTimeout(() => setFlash(""), 180);
           setTimeout(() => setReveal(""), 2500);
@@ -138,7 +197,7 @@
       // keyboard 1..4
       useEffect(() => {
         const handler = (e) => {
-          if (done) return;
+          if (done || !setsValid) return;
           const k = e.key;
           if (/^[1-4]$/.test(k)) {
             const i = Number(k) - 1;
@@ -147,21 +206,22 @@
         };
         window.addEventListener("keydown", handler);
         return () => window.removeEventListener("keydown", handler);
-      }, [options, done]);
+      }, [options, done, setsValid]);
 
       const pct = Math.min(100, Math.round((idx / total) * 100));
 
-      // Previous 10 words (unique per position; no repeat history)
-      const prev10 = WORDS.slice(Math.max(0, idx - 10), idx);
+      // Previous 10 sets (based on position; no repeats)
+      const prev10 = setsDefined.slice(Math.max(0, idx - 10), idx);
 
-      // Full sequence: highlight last five BEFORE current (idx-5..idx-1)
+      // Full sequence: show sets; highlight last 5 sets BEFORE current (idx-5..idx-1)
       const fullSeq = useMemo(() => {
-        const start = Math.max(0, idx - 5), end = idx; // [start, end)
-        return WORDS.map((w, i) => {
+        const start = Math.max(0, idx - 5), end = idx;
+        return setsDefined.map((set, i) => {
           const mark = (i >= start && i < end) ? 'cur' : '';
-          return `<span class="w ${mark}" title="#${i+1}">${w}</span>`;
+          // render each set as bracketed chunk
+          return `<span class="w ${mark}" title="Set #${i+1}">${set}</span>`;
         }).join(' ');
-      }, [idx]);
+      }, [idx, setsDefined]);
 
       const doJump = () => {
         let n = parseInt(jumpVal, 10);
@@ -172,7 +232,12 @@
       };
 
       return React.createElement("div", { className: "wrap" },
-        React.createElement("h1", null, "Word Order Trainer"),
+        React.createElement("h1", null, "Word Order Trainer — Sets"),
+        !setsValid && React.createElement("div", { className: "warn mono" },
+          "⚠️ Your SETS do not exactly match the master sequence. ",
+          "Ensure every set is contiguous and the sets joined together equal the full RAW string."
+        ),
+
         React.createElement("div", { className: "row muted" },
           React.createElement("div", null, `Progress: ${idx} / ${total} (${pct}%)`),
           React.createElement("div", { style: {marginLeft: 'auto'} }, "Keys: 1–4")
@@ -183,7 +248,7 @@
 
         React.createElement("div", { className: "controls" },
           React.createElement("label", { className: "field" },
-            React.createElement("span", { className: "muted" }, "Start at #"),
+            React.createElement("span", { className: "muted" }, "Start at set #"),
             React.createElement("input", {
               type: "number", min: 1, max: total, value: jumpVal,
               onChange: (e) => setJumpVal(e.target.value)
@@ -193,28 +258,24 @@
           React.createElement("button", { onClick: reset, title: "Clear progress" }, "Reset")
         ),
 
-        React.createElement("div", { className: "muted" }, "Previous 10 words (oldest →)"),
+        React.createElement("div", { className: "muted" }, "Previous 10 sets (oldest →)"),
         React.createElement("div", { className: "prev10" },
           prev10.length === 0
             ? React.createElement("span", { className: "muted" }, "—")
-            : prev10.map((w, i) =>
-                React.createElement("span", { key: i, className: "chip mono" }, w)
-              )
+            : prev10.map((s, i) => React.createElement("span", { key: i, className: "chip mono" }, s))
         ),
 
         done
-          ? React.createElement("div", null,
-              React.createElement("p", null, "All words completed. 🎉")
-            )
+          ? React.createElement("div", null, React.createElement("p", null, "All sets completed. 🎉"))
           : React.createElement(React.Fragment, null,
-              React.createElement("div", { className: "muted" }, `Pick the next word (position #${idx+1})`),
+              React.createElement("div", { className: "muted" }, `Pick the next set (set #${idx+1})`),
               React.createElement("div", { className: "grid" },
-                options.map((w, i) =>
+                options.map((s, i) =>
                   React.createElement("button", {
-                    key: w + i,
+                    key: s + i,
                     className: `opt mono ${flash}`,
-                    onClick: () => onPick(w)
-                  }, w)
+                    onClick: () => onPick(s)
+                  }, s)
                 )
               ),
               reveal ? React.createElement("div", { className: "reveal mono" }, reveal) : null
@@ -222,7 +283,7 @@
         ,
 
         React.createElement("details", { style: {marginTop: '8px'} },
-          React.createElement("summary", { className: "muted" }, "Show full sequence"),
+          React.createElement("summary", { className: "muted" }, "Show full sequence (by sets)"),
           React.createElement("p", { className: "mono seq", dangerouslySetInnerHTML: { __html: fullSeq } })
         )
       );
